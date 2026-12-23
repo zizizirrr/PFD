@@ -2,7 +2,7 @@
 
 **Prototype-Guided Feature Diffusion for Semi-Supervised Remote Sensing Salient Object Detection**
 
-This repository provides the shared PFD v6 module and 10 inference checkpoints across five frameworks for ORSSD and ORSI-4199. [Download the weights](https://github.com/zizizirrr/PFD/releases/tag/pfd-v6-weights). Full training requires a matching upstream detector, its frozen baseline checkpoint, and the dataset split files. Historical runs have not been independently reproduced from a clean checkout.
+This repository provides the shared PFD module and 10 inference checkpoints across five frameworks for ORSSD and ORSI-4199. [Download the weights](https://github.com/zizizirrr/PFD/releases/tag/pfd-v6-weights). Full training requires a matching upstream detector, its frozen baseline checkpoint, and the dataset split files. Historical runs have not been independently reproduced from a clean checkout.
 
 ## Try the module
 
