@@ -1,0 +1,90 @@
+dataset:
+  type: orssd_semi
+  train:
+    data_root: ../UniMatch-main
+    data_list: ../UniMatch-main/splits/orssd_pre_split/labeled.txt
+    flip: true
+    GaussianBlur: false
+    rand_resize:
+    - 0.5
+    - 2.0
+    crop:
+      type: rand
+      size:
+      - 512
+      - 512
+    labeled_list: ../UniMatch-main/splits/orssd_pre_split/labeled.txt
+    unlabeled_list: ../UniMatch-main/splits/orssd_pre_split/unlabeled.txt
+  val:
+    data_root: ../UniMatch-main
+    data_list: ../UniMatch-main/splits/orssd_pre_split/test.txt
+  batch_size: 4
+  n_sup: 150
+  noise_std: 0.1
+  workers: 2
+  mean:
+  - 123.675
+  - 116.28
+  - 103.53
+  std:
+  - 58.395
+  - 57.12
+  - 57.375
+  ignore_label: 255
+trainer:
+  epochs: 80
+  eval_on: true
+  optimizer:
+    type: SGD
+    kwargs:
+      lr: 0.001
+      momentum: 0.9
+      weight_decay: 0.0001
+  lr_scheduler:
+    mode: poly
+    kwargs:
+      power: 0.9
+  unsupervised:
+    TTA: false
+    drop_percent: 80
+    apply_aug: cutmix
+  contrastive:
+    negative_high_entropy: true
+    low_rank: 1
+    high_rank: 2
+    current_class_threshold: 0.3
+    current_class_negative_threshold: 1
+    unsupervised_entropy_ignore: 80
+    low_entropy_threshold: 20
+    num_negatives: 50
+    num_queries: 256
+    temperature: 0.5
+saver:
+  snapshot_dir: experiments/orssd/binary/checkpoints
+  pretrain: ''
+criterion:
+  type: CELoss
+  kwargs:
+    use_weight: false
+net:
+  num_classes: 2
+  sync_bn: true
+  ema_decay: 0.99
+  encoder:
+    type: u2pl.models.resnet_orssd.resnet101
+    kwargs:
+      multi_grid: true
+      zero_init_residual: true
+      fpn: true
+      replace_stride_with_dilation:
+      - false
+      - true
+      - true
+  decoder:
+    type: u2pl.models.decoder.dec_deeplabv3_plus
+    kwargs:
+      inner_planes: 256
+      dilations:
+      - 12
+      - 24
+      - 36

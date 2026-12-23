@@ -1,0 +1,24 @@
+dataset: orssd
+nclass: 2
+crop_size: 512
+data_root: ../UniMatch-main/dataset/ORSI-4199
+epochs: 80
+batch_size: 4
+lr: 0.001
+lr_multi: 10.0
+criterion:
+  name: CELoss
+  kwargs:
+    ignore_index: 255
+thresh_init: 0.85
+backbone: resnet101
+pretrain: true
+multi_grid: false
+replace_stride_with_dilation:
+- false
+- true
+- true
+dilations:
+- 12
+- 24
+- 36
