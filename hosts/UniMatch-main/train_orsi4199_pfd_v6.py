@@ -220,22 +220,22 @@ def prototype_alignment_loss(
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        '--config', default='configs/ORSSD.yaml'
+        '--config', required=True
     )
     parser.add_argument(
         '--baseline',
-        default='exp/ORSSD_UniMatch_Baseline/best.pth'
+        required=True
     )
     parser.add_argument(
         '--labeled-id-path',
-        default='splits/orssd/1_4/labeled.txt'
+        required=True
     )
     parser.add_argument(
         '--unlabeled-id-path',
-        default='splits/orssd/1_4/unlabeled.txt'
+        required=True
     )
     parser.add_argument(
-        '--save-path', default='exp/ORSSD_PFD'
+        '--save-path', required=True
     )
     parser.add_argument('--val-id-path', required=True)
     parser.add_argument('--epochs', type=int, default=20)

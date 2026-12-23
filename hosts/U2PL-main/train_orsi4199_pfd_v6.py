@@ -57,9 +57,9 @@ def eval_miou(model, loader, epoch):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config', default='experiments/orssd/ours/config_binary.yaml')
-    parser.add_argument('--host-checkpoint', default='experiments/orssd/binary/checkpoints/ckpt_best.pth')
-    parser.add_argument('--output', default='experiments/orssd/binary/pfd_v6')
+    parser.add_argument('--config', required=True)
+    parser.add_argument('--host-checkpoint', required=True)
+    parser.add_argument('--output', required=True)
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--epochs', type=int, default=20)
     parser.add_argument('--lr', type=float, default=1e-4)

@@ -1,0 +1,262 @@
+[
+  {
+    "framework": "ST++",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "Baseline",
+    "BG_IoU": 0.9359856892228128,
+    "FG_IoU": 0.7262584449320919,
+    "mIoU": 0.8311220670774524,
+    "S_alpha": 0.7757866209352201,
+    "maxF_beta": 0.7424013242832223,
+    "E_phi_max": 0.8635333764949973,
+    "MAE": 0.07999716349360605,
+    "checkpoint": "ST-PlusPlus-master/exp/orsi4199/STPP/baseline/stage6/deeplabv3plus_resnet101_81.68.pth",
+    "sha256": null,
+    "record": "ST-PlusPlus-master/exp/orsi4199/STPP/test2199/metrics.json",
+    "counts": [
+      [
+        385546036,
+        15021569
+      ],
+      [
+        11346851,
+        69957547
+      ]
+    ]
+  },
+  {
+    "framework": "ST++",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "PFD_v6",
+    "BG_IoU": 0.9471398563186727,
+    "FG_IoU": 0.7625755538322796,
+    "mIoU": 0.8548577050754762,
+    "S_alpha": 0.813949234279483,
+    "maxF_beta": 0.7767401730101365,
+    "E_phi_max": 0.8931873610794302,
+    "MAE": 0.04814513547093488,
+    "checkpoint": "ST-PlusPlus-master/exp/orsi4199/STPP/pfd_v6/best_pfd.pth",
+    "sha256": "334c174c65c61be80e8481349789f4138a303dd83cc4742502c46bb0566a2775",
+    "record": "ST-PlusPlus-master/exp/orsi4199/STPP/test2199/metrics.json",
+    "counts": [
+      [
+        390159084,
+        10408521
+      ],
+      [
+        11366368,
+        69938030
+      ]
+    ]
+  },
+  {
+    "framework": "U2PL",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "Baseline",
+    "BG_IoU": 0.9385394292000772,
+    "FG_IoU": 0.741055955160087,
+    "mIoU": 0.839797692180082,
+    "S_alpha": 0.8012608027107017,
+    "maxF_beta": 0.7763131863146073,
+    "E_phi_max": 0.8854514970631638,
+    "MAE": 0.06559171494344465,
+    "checkpoint": "U2PL-main/experiments/orsi4199/baseline/checkpoints/ckpt_best.pth",
+    "sha256": null,
+    "record": "U2PL-main/experiments/orsi4199/pfd_v6/test2199/metrics.json",
+    "counts": {
+      "intersections": [
+        384607229,
+        72078640
+      ],
+      "unions": [
+        409793363,
+        97264774
+      ]
+    }
+  },
+  {
+    "framework": "U2PL",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "PFD_v6",
+    "BG_IoU": 0.9442671467032847,
+    "FG_IoU": 0.7571395553458176,
+    "mIoU": 0.8507033510245512,
+    "S_alpha": 0.8204808040703937,
+    "maxF_beta": 0.7949244550778388,
+    "E_phi_max": 0.8997179346938663,
+    "MAE": 0.05029751214264803,
+    "checkpoint": "U2PL-main/experiments/orsi4199/pfd_v6/best_pfd.pth",
+    "sha256": "74be50e0fe87ac47c484aca2ab43b4eaedc69fa223b942ba57c0521bdf412c97",
+    "record": "U2PL-main/experiments/orsi4199/pfd_v6/test2199/metrics.json",
+    "counts": {
+      "intersections": [
+        387659238,
+        71332211
+      ],
+      "unions": [
+        410539792,
+        94212765
+      ]
+    }
+  },
+  {
+    "framework": "CorrMatch",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "Baseline",
+    "BG_IoU": 0.9560448930071235,
+    "FG_IoU": 0.7955908633337114,
+    "mIoU": 0.8758178781704175,
+    "S_alpha": 0.8412236985376587,
+    "maxF_beta": 0.8221089810112403,
+    "E_phi_max": 0.9156757066165321,
+    "MAE": 0.0410498012701221,
+    "checkpoint": "CorrMatch/exp/orsi4199/CorrMatch/baseline/resnet101_89.139.pth",
+    "sha256": null,
+    "record": "CorrMatch/exp/orsi4199/CorrMatch/test2199/metrics.json",
+    "counts": [
+      [
+        393390146,
+        7177459
+      ],
+      [
+        10909041,
+        70395357
+      ]
+    ]
+  },
+  {
+    "framework": "CorrMatch",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "PFD_v6",
+    "BG_IoU": 0.9574006387043968,
+    "FG_IoU": 0.799159499469282,
+    "mIoU": 0.8782800690868394,
+    "S_alpha": 0.8524491632058243,
+    "maxF_beta": 0.8342727552676261,
+    "E_phi_max": 0.9234459656483935,
+    "MAE": 0.03591485828607649,
+    "checkpoint": "CorrMatch/exp/orsi4199/CorrMatch/pfd_v6/best_pfd.pth",
+    "sha256": "d307115e1f0d5fe04c47636c418b43b78c828c63db3a9faa387c03558888e9ba",
+    "record": "CorrMatch/exp/orsi4199/CorrMatch/test2199/metrics.json",
+    "counts": [
+      [
+        394478126,
+        6089479
+      ],
+      [
+        11462751,
+        69841647
+      ]
+    ]
+  },
+  {
+    "framework": "UniMatch",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "Baseline",
+    "BG_IoU": 0.9604713206272456,
+    "FG_IoU": 0.8180610896945164,
+    "mIoU": 0.8892662051608811,
+    "S_alpha": 0.8504429586313612,
+    "maxF_beta": 0.8350959285161595,
+    "E_phi_max": 0.9296546264524238,
+    "MAE": 0.03524859406864102,
+    "checkpoint": "UniMatch-main/exp/orsi4199/UniMatch/baseline/best.pth",
+    "sha256": null,
+    "record": "UniMatch-main/exp/orsi4199/UniMatch/test2199/metrics.json",
+    "counts": [
+      [
+        392978319,
+        7589286
+      ],
+      [
+        8583934,
+        72720464
+      ]
+    ]
+  },
+  {
+    "framework": "UniMatch",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "PFD_v6",
+    "BG_IoU": 0.961058815682383,
+    "FG_IoU": 0.8189214874178223,
+    "mIoU": 0.8899901515501027,
+    "S_alpha": 0.8530737543918239,
+    "maxF_beta": 0.838197186907716,
+    "E_phi_max": 0.9307034858066483,
+    "MAE": 0.0328277029762619,
+    "checkpoint": "UniMatch-main/exp/orsi4199/UniMatch/pfd_v6/best_pfd.pth",
+    "sha256": "dac9c541dbcea731707deb559b78dddb0429dd755f778c5a9c4645878d6035be",
+    "record": "UniMatch-main/exp/orsi4199/UniMatch/test2199/metrics.json",
+    "counts": [
+      [
+        393761858,
+        6805747
+      ],
+      [
+        9149107,
+        72155291
+      ]
+    ]
+  },
+  {
+    "framework": "UniMatch V2",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "Baseline",
+    "BG_IoU": 0.9738486578835257,
+    "FG_IoU": 0.8757699095906413,
+    "mIoU": 0.9248092837370835,
+    "S_alpha": 0.8873784942012302,
+    "maxF_beta": 0.8854603090208898,
+    "E_phi_max": 0.959589090481458,
+    "MAE": 0.022854799098586575,
+    "checkpoint": "UniMatch-V2-main/exp/orsi4199/UniMatchV2/baseline/best.pth",
+    "sha256": null,
+    "record": "UniMatch-V2-main/exp/orsi4199/UniMatchV2/test2199_seed43/metrics.json",
+    "counts": [
+      [
+        396224122,
+        4343483
+      ],
+      [
+        6296561,
+        75007837
+      ]
+    ]
+  },
+  {
+    "framework": "UniMatch V2",
+    "split": "Test2199",
+    "images": 2199,
+    "method": "PFD_v6",
+    "BG_IoU": 0.9738483263503946,
+    "FG_IoU": 0.8757699681855553,
+    "mIoU": 0.9248091472679749,
+    "S_alpha": 0.8873762862932516,
+    "maxF_beta": 0.8854568668849822,
+    "E_phi_max": 0.959588290495244,
+    "MAE": 0.022850561440120813,
+    "checkpoint": "UniMatch-V2-main/exp/orsi4199/UniMatchV2/pfd_v6_seed43/best_pfd.pth",
+    "sha256": "b2f5c80b74682a6e9a076077ca5804bd67103095fc8b876f5336af4296836d59",
+    "record": "UniMatch-V2-main/exp/orsi4199/UniMatchV2/test2199_seed43/metrics.json",
+    "counts": [
+      [
+        396223172,
+        4344433
+      ],
+      [
+        6295724,
+        75008674
+      ]
+    ]
+  }
+]

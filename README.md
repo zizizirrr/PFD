@@ -26,7 +26,7 @@ The prototype bank uses labeled features during training. Evaluation uses the sa
 
 ## Integrate a detector
 
-Work in a disposable checkout of the relevant upstream project. Install its dependencies plus PyYAML, Pillow, NumPy and pysodmetrics. Some hosts also need einops and pretrained backbones. The directories in hosts are overlays. Preserve the upstream package structure, backbones, utility files and license notices. Check the dataset roots, split paths, seeds, classifier dimensions and output paths before running. Historical CLI defaults can refer to a different dataset or prior run. Always pass the matching baseline, PFD weights and a fresh output directory explicitly.
+Work in a disposable checkout of the relevant upstream project. Install its dependencies plus PyYAML, Pillow, NumPy and pysodmetrics. Some hosts also need einops and pretrained backbones. The directories in hosts are overlays. Preserve the upstream package structure, backbones, utility files and license notices. Check the dataset roots, split paths, seeds, classifier dimensions and output paths before running. Check all paths against your local checkout. Always pass the matching baseline, PFD weights and a fresh output directory explicitly.
 
 | Upstream | Overlay | ORSSD training entry | ORSI-4199 training entry |
 |---|---|---|---|
@@ -49,6 +49,23 @@ python eval_pfd_sod_all.py --help
 
 Use the same layout for other hosts except U2PL, which expects pfd_migration/pfd.py. For ORSI-4199, use the shared orsi_common.py with eval_corrmatch.py or eval_unimatch.py from this repository, or the corresponding ST++, U2PL (fixed) and V2 evaluation scripts in hosts. Keep the host root on PYTHONPATH. For the archived V2 run use the seed-43 PFD checkpoint. For ORSSD U2PL use eval_u2pl_pfd_v6_fixed.py.
 
-## Evaluation scope
+## ORSI-4199 · Test2199
 
-Keep validation checkpoint selection separate from final reporting. The evaluation sets have 200 and 2,199 images respectively. Record background IoU, foreground IoU and their mean as percentages. Preserve the original evaluator for the saliency measures. This snapshot makes no claim of numerical parity with all manuscript rows. Exact launch commands for some historical runs remain unverified. Check upstream terms before redistribution.
+Only the 2,199-image test split supplies these scores. Each baseline and PFD_v6 pair comes from a single archived evaluation. Validation mIoU selects checkpoints only. Never substitute training logs, checkpoint val_miou or validation IoUs for test scores. These are archived evaluations, not new runs.
+
+| Framework | Method | BG IoU (%) | FG IoU (%) | mIoU (%) | Sα | max Fβ | max Eφ | MAE |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| ST++ | Baseline | 93.60 | 72.63 | 83.11 | 0.7758 | 0.7424 | 0.8635 | 0.0800 |
+| ST++ | PFD_v6 | 94.71 | 76.26 | 85.49 | 0.8139 | 0.7767 | 0.8932 | 0.0481 |
+| U2PL | Baseline | 93.85 | 74.11 | 83.98 | 0.8013 | 0.7763 | 0.8855 | 0.0656 |
+| U2PL | PFD_v6 | 94.43 | 75.71 | 85.07 | 0.8205 | 0.7949 | 0.8997 | 0.0503 |
+| CorrMatch | Baseline | 95.60 | 79.56 | 87.58 | 0.8412 | 0.8221 | 0.9157 | 0.0410 |
+| CorrMatch | PFD_v6 | 95.74 | 79.92 | 87.83 | 0.8524 | 0.8343 | 0.9234 | 0.0359 |
+| UniMatch | Baseline | 96.05 | 81.81 | 88.93 | 0.8504 | 0.8351 | 0.9297 | 0.0352 |
+| UniMatch | PFD_v6 | 96.11 | 81.89 | 89.00 | 0.8531 | 0.8382 | 0.9307 | 0.0328 |
+| UniMatch V2 | Baseline | 97.38 | 87.58 | 92.48 | 0.8874 | 0.8855 | 0.9596 | 0.0229 |
+| UniMatch V2 | PFD_v6 | 97.38 | 87.58 | 92.48 | 0.8874 | 0.8855 | 0.9596 | 0.0229 |
+
+The changes in mIoU, calculated before rounding, are +2.37, +1.09, +0.25, +0.07 and −0.000014 percentage points in table order. UniMatch V2 ties at the displayed precision on all seven metrics. Its archived PFD run uses seed 43.
+
+[Test records](test2199.json) contain fractions, pooled counts, relative checkpoint and record paths, and SHA-256 digests for the five PFD weights. Run node verify-test2199.cjs to check the table without loading any weights. The U2PL evaluator calls the pair off/on. Other evaluators use Baseline/PFD_v6. The dataset identifier orssd in some YAML files is a legacy loader alias. For these runs the image directory must be ORSI-4199 and the test image count must be 2,199. Use the ORSI-4199 configs and separate output directories.

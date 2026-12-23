@@ -9,9 +9,9 @@ from orsi_common import ORSITest,Scores,save_result
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--root',default='../UniMatch-main/dataset/ORSI-4199')
-    p.add_argument('--baseline',default='exp/cross_framework/UniMatchV2/baseline/best.pth')
-    p.add_argument('--pfd',default='exp/cross_framework/UniMatchV2/pfd_v6/best_pfd.pth')
-    p.add_argument('--output',default='exp/orsi4199/UniMatchV2');p.add_argument('--expected',type=int,default=2199)
+    p.add_argument('--baseline',required=True)
+    p.add_argument('--pfd',required=True)
+    p.add_argument('--output',required=True);p.add_argument('--expected',type=int,default=2199)
     a=p.parse_args();device=torch.device('cuda')
     host=FrozenUniMatchV2(a.baseline).to(device).eval().requires_grad_(False)
     ckpt=torch.load(a.pfd,map_location='cpu')

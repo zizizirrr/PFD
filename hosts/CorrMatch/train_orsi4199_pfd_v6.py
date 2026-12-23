@@ -226,29 +226,29 @@ class ValThreeDataset(torch.utils.data.Dataset):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        '--config', default='configs/ORSSD.yaml'
+        '--config', required=True
     )
     parser.add_argument(
         '--baseline',
-        default='exp/ORSSD_UniMatch_Baseline/best.pth'
+        required=True
     )
     parser.add_argument(
         '--labeled-id-path',
-        default='splits/orssd/1_4/labeled.txt'
+        required=True
     )
     parser.add_argument(
         '--unlabeled-id-path',
-        default='splits/orssd/1_4/unlabeled.txt'
+        required=True
     )
     parser.add_argument(
-        '--save-path', default='exp/ORSSD_PFD'
+        '--save-path', required=True
     )
     parser.add_argument('--epochs', type=int, default=20)
     parser.add_argument('--batch-size', type=int, default=2)
     parser.add_argument('--lr', type=float, default=0.0001)
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--val-id-path', required=True,
-                        help='Fixed ORSSD Val 60 split; never use Test for selection')
+                        help='Fixed ORSI-4199 validation split (200 images); never use Test for selection')
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)

@@ -1,4 +1,4 @@
-"""ST++ ORSSD frozen-host Full PFD v6 training. Use setup commands in chat."""
+"""ST++ ORSI-4199 frozen-host PFD v6 training."""
 import argparse
 import random
 from pathlib import Path
