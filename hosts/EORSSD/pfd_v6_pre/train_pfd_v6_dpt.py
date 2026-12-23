@@ -1,8 +1,7 @@
 """PFD v6 on the frozen UniMatch-v2 DINOv2-Base + DPT host.
 
 Same recipe as ``train_pfd_v6_pre.py`` (the ResNet-50 runs): 60 epochs, batch
-2, AdamW lr 1e-4 / wd 1e-4, constant LR, seed 42, refine gate in the
-optimizer.  Two things differ, both forced by the host:
+2, AdamW lr 1e-4 / wd 1e-4, constant LR, seed 42, fixed gate.  Two things differ, both forced by the host:
 
   * **Channels.**  DPT-Base emits a 128-channel map (its ``features``), not the
     256-channel 1/4-resolution map DeepLabV3+ produces.  PFD is
@@ -337,19 +336,14 @@ def main():
     ).to(device)
 
     optimizer = torch.optim.AdamW(
-        list(pfd.denoiser.parameters()) +
-        list(pfd.refine_gate.parameters()),
+        pfd.denoiser.parameters(),
         lr=args.lr,
         weight_decay=0.0001
     )
     n_opt_params = sum(
         p.numel() for p in optimizer.param_groups[0]['params']
     )
-    print(
-        'Optimizer params: {:,} ({} gate tensor(s))'.format(
-            n_opt_params, len(list(pfd.refine_gate.parameters()))),
-        flush=True
-    )
+    print('Denoiser parameters:', n_opt_params, 'gate fixed', flush=True)
 
     gate_accum = []
 
@@ -367,7 +361,11 @@ def main():
     best_miou = -1.0
     if args.resume:
         resume_ckpt = torch.load(args.resume, map_location='cpu')
-        pfd.load_state_dict(resume_ckpt['pfd'])
+        gate_state = resume_ckpt['pfd']
+        if (gate_state['refine_gate.2.weight'].ne(0).any() or
+                gate_state['refine_gate.2.bias'].ne(-1).any()):
+            raise ValueError('Cannot resume a learned-gate run. Start a new fixed-gate run.')
+        pfd.load_state_dict(gate_state)
         if 'optimizer' in resume_ckpt:
             optimizer.load_state_dict(resume_ckpt['optimizer'])
         start_epoch = int(resume_ckpt.get('epoch', -1)) + 1

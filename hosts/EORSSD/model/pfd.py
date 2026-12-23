@@ -199,6 +199,13 @@ class ConditionalDenoiser(nn.Module):
         return self.output(F.silu(h))
 
 
+def _restore_fixed_gate(gate, incompatible_keys):
+    """Restore constant logits after loading even a legacy learned gate."""
+    nn.init.zeros_(gate[-1].weight)
+    nn.init.constant_(gate[-1].bias, -1.0)
+    gate.requires_grad_(False)
+
+
 class PFD(nn.Module):
     """Prototype-guided feature diffusion refinement."""
 
@@ -231,14 +238,14 @@ class PFD(nn.Module):
             channels=channels
         )
 
-        # Learnable spatial trust gate.
+        # Fixed gate with legacy checkpoint keys.
         self.refine_gate = nn.Sequential(
             nn.Conv2d(3, 32, 3, padding=1),
             nn.SiLU(),
             nn.Conv2d(32, 1, 1)
         )
-        nn.init.zeros_(self.refine_gate[-1].weight)
-        nn.init.constant_(self.refine_gate[-1].bias, -1.0)
+        _restore_fixed_gate(self.refine_gate, None)
+        self.refine_gate.register_load_state_dict_post_hook(_restore_fixed_gate)
 
         beta = torch.linspace(
             0.0001, 0.02, timesteps

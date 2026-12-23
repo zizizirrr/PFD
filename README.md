@@ -2,7 +2,7 @@
 
 **Prototype-Guided Feature Diffusion for Semi-Supervised Remote Sensing Salient Object Detection**
 
-This repository provides the shared PFD v6 module and 15 inference checkpoints across five frameworks and three datasets. [Download the ORSSD, EORSSD, and ORSI-4199 weights](https://github.com/zizizirrr/PFD/releases/tag/pfd-v6-weights). Full training requires a matching upstream detector, its frozen baseline checkpoint, and the dataset split files. Historical runs have not been independently reproduced from a clean checkout.
+This repository provides the shared PFD v6 module and 10 inference checkpoints across five frameworks for ORSSD and ORSI-4199. [Download the ORSSD and ORSI-4199 weights](https://github.com/zizizirrr/PFD/releases/tag/pfd-v6-weights). Full training requires a matching upstream detector, its frozen baseline checkpoint, and the dataset split files. Historical runs have not been independently reproduced from a clean checkout.
 
 ## Try the module
 
@@ -12,7 +12,7 @@ Install PyTorch in a Python environment and run `python smoke.py` on CPU. The te
 import torch
 from pfd import PFD
 
-state = torch.load("EORSSD_UniMatch_PFD.pth", map_location="cpu", weights_only=True)
+state = torch.load("ORSSD_UniMatch_PFD_weights.pth", map_location="cpu", weights_only=True)
 refiner = PFD(channels=state["pfd"]["bank.prototypes"].shape[-1], num_classes=2, num_prototypes=4, alpha=0.3)
 refiner.load_state_dict(state["pfd"], strict=True)
 refiner.eval()
@@ -25,7 +25,7 @@ with torch.no_grad():
 The prototype bank uses labeled features during training. Evaluation uses the saved bank. The default diffusion schedule has 30 steps with sampling indices (25, 12, 0). The gate takes predictive entropy, local foreground probability changes and feature correction magnitude as inputs. All host networks remain frozen.
 
 - **ORSSD and ORSI-4199** use a fixed gate of sigmoid(-1) (approximately 0.26894). ST++, CorrMatch, UniMatch, and UniMatch V2 optimize only the denoiser and use `state["pfd"]`. U2PL also optimizes two feature projections. Use its bridge loader to restore `state["pfd_adapter"]`.
-- **EORSSD** uses a learned gate. All five checkpoints, including U2PL, use `state["pfd"]` as shown above. UniMatch V2 uses 128 feature channels and the other four hosts use 256. The training entries below cover ORSSD and ORSI-4199.
+- **EORSSD** now uses the same fixed gate in training and inference. Loading legacy weights resets the gate to sigmoid(-1). The EORSSD results below used a learned gate and have not been re-evaluated with the fixed gate. UniMatch V2 uses 128 feature channels and the other four hosts use 256. The training entries below cover ORSSD and ORSI-4199.
 
 ## Integrate a detector
 

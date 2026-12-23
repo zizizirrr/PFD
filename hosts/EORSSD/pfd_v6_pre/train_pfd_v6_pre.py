@@ -11,12 +11,7 @@ The only new pieces are:
   * this script -- same loop, losses, weights, optimizer, and checkpointing
     as ``train_pfd.py``, plus ``--max-steps`` for a short smoke run.
 
-Gate fix (2026-11-05): the original recipe optimizes only
-``pfd.denoiser``, so the "learnable" ``refine_gate`` stays at its zero-init
-constant ``sigmoid(-1) = 0.2689`` for the whole run.  This driver now adds
-``pfd.refine_gate`` to the optimizer and logs the gate statistics every epoch.
-``--freeze-gate`` restores the old behaviour (useful for reproducing
-``exp/PFD_v6_ORSSD_pre``).
+The gate is fixed at sigmoid(-1) throughout training.
 """
 
 import argparse
@@ -87,9 +82,7 @@ def parse_args():
         help='Checkpoint to resume from (model + optimizer + epoch).'
     )
     parser.add_argument(
-        '--freeze-gate', action='store_true',
-        help='Reproduce the old recipe: optimize the denoiser only, leaving '
-             'refine_gate at its constant initialization.'
+        '--freeze-gate', action='store_true', help=argparse.SUPPRESS
     )
 
     # Smoke / debugging only.  Zero means "use everything".
@@ -132,27 +125,15 @@ def main():
         alpha=0.3
     ).to(device)
 
-    # The refine gate is a learnable reliability controller in the model, but
-    # the original recipe never put it in the optimizer.  Include it.
-    gate_params = (
-        [] if args.freeze_gate
-        else list(pfd.refine_gate.parameters())
-    )
     optimizer = torch.optim.AdamW(
-        list(pfd.denoiser.parameters()) + gate_params,
+        pfd.denoiser.parameters(),
         lr=args.lr,
         weight_decay=0.0001
     )
     n_opt_params = sum(
         p.numel() for p in optimizer.param_groups[0]['params']
     )
-    print(
-        'Optimizer params: {:,} ({} gate tensor(s){})'.format(
-            n_opt_params, len(gate_params),
-            ', gate FROZEN' if args.freeze_gate else ''
-        ),
-        flush=True
-    )
+    print('Denoiser parameters:', n_opt_params, 'gate fixed', flush=True)
 
     # Per-epoch gate statistics (sigmoid output, training forwards only).
     gate_accum = []
@@ -173,7 +154,11 @@ def main():
         resume_ckpt = torch.load(
             args.resume, map_location='cpu'
         )
-        pfd.load_state_dict(resume_ckpt['pfd'])
+        gate_state = resume_ckpt['pfd']
+        if (gate_state['refine_gate.2.weight'].ne(0).any() or
+                gate_state['refine_gate.2.bias'].ne(-1).any()):
+            raise ValueError('Cannot resume a learned-gate run. Start a new fixed-gate run.')
+        pfd.load_state_dict(gate_state)
         if 'optimizer' in resume_ckpt:
             try:
                 optimizer.load_state_dict(resume_ckpt['optimizer'])
