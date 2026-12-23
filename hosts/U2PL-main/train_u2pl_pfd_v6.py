@@ -61,7 +61,7 @@ def main():
     parser.add_argument('--host-checkpoint', default='experiments/orssd/binary/checkpoints/ckpt_best.pth')
     parser.add_argument('--output', default='experiments/orssd/binary/pfd_v6')
     parser.add_argument('--seed', type=int, default=42)
-    parser.add_argument('--epochs', type=int, default=20)
+    parser.add_argument('--epochs', type=int, default=60)
     parser.add_argument('--lr', type=float, default=1e-4)
     parser.add_argument('--diff-weight', type=float, default=0.1)
     parser.add_argument('--dice-weight', type=float, default=1.0)

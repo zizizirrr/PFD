@@ -92,7 +92,7 @@ def main():
     p.add_argument('--unlabeled-id-path', required=True)
     p.add_argument('--val-id-path', required=True)
     p.add_argument('--save-path', required=True)
-    p.add_argument('--epochs', type=int, default=20)
+    p.add_argument('--epochs', type=int, default=60)
     p.add_argument('--batch-size', type=int, default=2)
     p.add_argument('--crop-size', type=int, default=512)
     p.add_argument('--lr', type=float, default=1e-4)

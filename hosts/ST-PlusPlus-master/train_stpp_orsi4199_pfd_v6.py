@@ -93,7 +93,7 @@ def main():
     p.add_argument('--unlabeled-id-path', required=True)
     p.add_argument('--val-id-path', required=True)
     p.add_argument('--save-path', required=True)
-    p.add_argument('--epochs', type=int, default=20)
+    p.add_argument('--epochs', type=int, default=60)
     p.add_argument('--batch-size', type=int, default=2)
     p.add_argument('--crop-size', type=int, default=518)
     p.add_argument('--lr', type=float, default=1e-4)
@@ -109,7 +109,7 @@ def main():
     device = torch.device('cuda')
     for f in (args.baseline, args.labeled_id_path, args.unlabeled_id_path, args.val_id_path):
         assert Path(f).is_file(), 'Missing file: ' + f
-    assert args.epochs == 20, 'Expected 20 epochs for ST++ PFD run'
+    assert args.epochs == 60, 'Expected 60 epochs for ST++ PFD run'
     savedir = Path(args.save_path)
     savedir.mkdir(parents=True, exist_ok=True)
     if (savedir / 'best_pfd.pth').exists() or (savedir / 'latest_pfd.pth').exists():

@@ -17,7 +17,7 @@ class FrozenUniMatchV2(nn.Module):
         )
 
         ckpt = torch.load(checkpoint, map_location='cpu')
-        assert ckpt['epoch'] == 71
+        assert 'epoch' in ckpt, 'Checkpoint missing epoch'
         assert 'model' in ckpt
 
         state = {
