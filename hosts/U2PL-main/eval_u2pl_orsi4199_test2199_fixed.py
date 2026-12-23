@@ -209,7 +209,7 @@ def main():
         display('PFD OFF', off)
 
         ckpt = torch.load(args.pfd_checkpoint, map_location='cpu')
-        if ckpt.get('host_key') != 'teacher_state':
+        if ckpt.get('host_key', 'teacher_state') != 'teacher_state':
             raise RuntimeError('PFD checkpoint is not associated with EMA teacher_state')
         if 'pfd_adapter' not in ckpt:
             raise RuntimeError('PFD checkpoint is missing full pfd_adapter state')

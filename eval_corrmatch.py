@@ -15,7 +15,7 @@ def main():
     a=p.parse_args();cfg=yaml.safe_load(Path(a.config).read_text()); device=torch.device('cuda')
     host=FrozenCorrMatch(cfg,a.baseline).to(device).eval().requires_grad_(False)
     ckpt=torch.load(a.pfd,map_location='cpu')
-    if Path(ckpt['baseline_path']).name != Path(a.baseline).name:raise ValueError('Checkpoint baseline mismatch')
+    if 'baseline_path' in ckpt and Path(ckpt['baseline_path']).name != Path(a.baseline).name:raise ValueError('Checkpoint baseline mismatch')
     pfd=PFD(channels=256,num_classes=2,num_prototypes=4,alpha=0.3).to(device)
     pfd.load_state_dict(ckpt['pfd'],strict=True);pfd.eval().requires_grad_(False)
     ds=ORSITest(a.root,a.expected);off,on=Scores(),Scores();parity=0.

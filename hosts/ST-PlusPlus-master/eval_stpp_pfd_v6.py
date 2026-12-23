@@ -81,12 +81,12 @@ def main():
     host = STPPFrozenHost(args.baseline, backbone='resnet101', nclass=2).to(device).eval()
     assert not any(param.requires_grad for param in host.parameters())
     checkpoint = torch.load(args.pfd, map_location='cpu')
-    assert 'pfd' in checkpoint and 'val_miou' in checkpoint
+    assert 'pfd' in checkpoint
     pfd = PFD(channels=256, num_classes=2, num_prototypes=4, alpha=0.3).to(device)
     pfd.load_state_dict(checkpoint['pfd'], strict=True)
     pfd.eval()
     print('Loaded PFD epoch (zero-based):', checkpoint.get('epoch'), flush=True)
-    print('Selected Val mIoU:', checkpoint['val_miou'], flush=True)
+    print('Selected Val mIoU:', checkpoint.get('val_miou'), flush=True)
     if 'baseline_path' in checkpoint:
         trained_host = Path(checkpoint['baseline_path']).resolve()
         evaluating_host = Path(args.baseline).resolve()

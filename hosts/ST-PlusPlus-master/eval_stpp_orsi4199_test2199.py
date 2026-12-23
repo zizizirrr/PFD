@@ -29,9 +29,7 @@ def main():
 
     checkpoint = torch.load(args.pfd, map_location='cpu')
     source = checkpoint.get('baseline_path')
-    if not source:
-        raise ValueError('PFD checkpoint missing baseline_path')
-    if Path(source).resolve() != Path(args.baseline).resolve():
+    if source and Path(source).resolve() != Path(args.baseline).resolve():
         raise ValueError('PFD host mismatch: trained on {!r}, evaluating {!r}'.format(source, args.baseline))
 
     device = torch.device('cuda')

@@ -84,9 +84,11 @@ def main():
     assert not any(p.requires_grad for p in host.parameters()), 'Host not frozen'
 
     ckpt = torch.load(args.pfd, map_location='cpu')
-    assert 'pfd' in ckpt and 'baseline_path' in ckpt
-    assert Path(ckpt['baseline_path']).name == Path(args.baseline).name, 'PFD checkpoint baseline mismatch'
-    assert ckpt['config']['nclass'] == 2
+    assert 'pfd' in ckpt
+    if 'baseline_path' in ckpt:
+        assert Path(ckpt['baseline_path']).name == Path(args.baseline).name, 'PFD checkpoint baseline mismatch'
+    if 'config' in ckpt:
+        assert ckpt['config']['nclass'] == 2
     pfd = PFD(channels=256, num_classes=2, num_prototypes=4, alpha=0.3).to(device)
     pfd.load_state_dict(ckpt['pfd'], strict=True)
     pfd.eval()

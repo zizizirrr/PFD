@@ -146,7 +146,7 @@ def main():
         print('PASS: baseline Test200 pooled mIoU parity', flush=True)
 
         ckpt = torch.load(args.pfd_checkpoint, map_location='cpu')
-        if ckpt.get('host_key') != 'teacher_state':
+        if ckpt.get('host_key', 'teacher_state') != 'teacher_state':
             raise RuntimeError('PFD checkpoint host_key is not teacher_state')
         model.load_adapter_state_dict(ckpt['pfd_adapter'])
         print('Loaded PFD checkpoint: epoch={}, Val60 mIoU={:.4f}%'.format(

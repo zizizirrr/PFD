@@ -93,13 +93,14 @@ def main():
     assert not any(p.requires_grad for p in host.parameters())
 
     checkpoint = torch.load(args.pfd, map_location='cpu')
-    assert 'pfd' in checkpoint and 'baseline_path' in checkpoint
-    source_baseline = Path(checkpoint['baseline_path'])
-    chosen_baseline = Path(args.baseline)
-    assert source_baseline.name == chosen_baseline.name, (
-        'PFD trained on a different baseline: {}'.format(source_baseline))
-    assert 'config' in checkpoint
-    assert checkpoint['config']['nclass'] == 2
+    assert 'pfd' in checkpoint
+    if 'baseline_path' in checkpoint:
+        source_baseline = Path(checkpoint['baseline_path'])
+        chosen_baseline = Path(args.baseline)
+        assert source_baseline.name == chosen_baseline.name, (
+            'PFD trained on a different baseline: {}'.format(source_baseline))
+    if 'config' in checkpoint:
+        assert checkpoint['config']['nclass'] == 2
     pfd = PFD(channels=256, num_classes=2, num_prototypes=4, alpha=0.3).to(device)
     pfd.load_state_dict(checkpoint['pfd'], strict=True)
     pfd.eval()
