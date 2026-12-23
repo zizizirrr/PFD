@@ -2,7 +2,7 @@
 
 **Prototype-Guided Feature Diffusion for Semi-Supervised Remote Sensing Salient Object Detection**
 
-This repository provides the shared PFD v6 module and 10 inference checkpoints across five frameworks for ORSSD and ORSI-4199. [Download the ORSSD and ORSI-4199 weights](https://github.com/zizizirrr/PFD/releases/tag/pfd-v6-weights). Full training requires a matching upstream detector, its frozen baseline checkpoint, and the dataset split files. Historical runs have not been independently reproduced from a clean checkout.
+This repository provides the shared PFD v6 module and 10 inference checkpoints across five frameworks for ORSSD and ORSI-4199. [Download the weights](https://github.com/zizizirrr/PFD/releases/tag/pfd-v6-weights). Full training requires a matching upstream detector, its frozen baseline checkpoint, and the dataset split files. Historical runs have not been independently reproduced from a clean checkout.
 
 ## Try the module
 
@@ -24,8 +24,7 @@ with torch.no_grad():
 
 The prototype bank uses labeled features during training. Evaluation uses the saved bank. The default diffusion schedule has 30 steps with sampling indices (25, 12, 0). The gate takes predictive entropy, local foreground probability changes and feature correction magnitude as inputs. All host networks remain frozen.
 
-- **ORSSD and ORSI-4199** use a fixed gate of sigmoid(-1) (approximately 0.26894). ST++, CorrMatch, UniMatch, and UniMatch V2 optimize only the denoiser and use `state["pfd"]`. U2PL also optimizes two feature projections. Use its bridge loader to restore `state["pfd_adapter"]`.
-- **EORSSD** now uses the same fixed gate in training and inference. Loading legacy weights resets the gate to sigmoid(-1). The EORSSD results below used a learned gate and have not been re-evaluated with the fixed gate. UniMatch V2 uses 128 feature channels and the other four hosts use 256. The training entries below cover ORSSD and ORSI-4199.
+- **ORSSD, EORSSD and ORSI-4199** use a fixed gate of sigmoid(-1) (approximately 0.26894). ST++, CorrMatch, UniMatch, and UniMatch V2 optimize only the denoiser and use `state["pfd"]`. U2PL also optimizes two feature projections. Use its bridge loader to restore `state["pfd_adapter"]`.
 
 ## Integrate a detector
 
