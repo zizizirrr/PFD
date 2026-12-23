@@ -97,9 +97,9 @@ def foreground_probability(classifier, features, prepared, size):
     return logits.softmax(dim=1)[:, 1]
 
 
-def load_pfd(checkpoint, channels, device):
+def load_pfd(checkpoint, channels, device, fixed_gate=0.16):
     pfd = PFD(channels=channels, num_classes=2,
-              num_prototypes=4, alpha=0.3)
+              num_prototypes=4, fixed_gate=fixed_gate)
     ckpt = torch.load(checkpoint, map_location='cpu', weights_only=False)
     state = {
         (k[len('module.'):] if k.startswith('module.') else k): v
@@ -133,6 +133,8 @@ def main():
         default='exp/baselines_new_orssd/eval_pfd_unimatchv2_dinov2')
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--device', default='cuda')
+    parser.add_argument('--fixed-gate', type=float, default=0.16,
+                        help='Effective residual coefficient at inference (default 0.16)')
     args = parser.parse_args()
 
     device = torch.device(args.device)
@@ -147,7 +149,7 @@ def main():
     host = DPTHost(
         encoder_size=args.backbone.split('_')[-1], nclass=2)
     host_epoch, host_best = host.load_frozen(args.baseline, device)
-    pfd, pfd_ckpt = load_pfd(args.checkpoint, host.channels, device)
+    pfd, pfd_ckpt = load_pfd(args.checkpoint, host.channels, device, fixed_gate=args.fixed_gate)
     print(
         'host | {} | epoch {} (val {}) | PFD epoch {} (val {})'.format(
             args.backbone, host_epoch,
@@ -242,7 +244,7 @@ def main():
         'checkpoint_val_miou': pfd_ckpt.get('val_miou'),
         'baseline': args.baseline,
         'backbone': args.backbone,
-        'alpha': float(pfd.alpha),
+        'alpha': float(pfd.fixed_gate),
         'ddim_steps': list(pfd.ddim_steps),
         'timesteps': int(pfd.timesteps),
         'refined': refined_results,

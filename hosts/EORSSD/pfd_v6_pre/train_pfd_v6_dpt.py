@@ -332,7 +332,7 @@ def main():
         channels=model.channels,
         num_classes=cfg['nclass'],
         num_prototypes=4,
-        alpha=0.3
+        fixed_gate=None
     ).to(device)
 
     optimizer = torch.optim.AdamW(

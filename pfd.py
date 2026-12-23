@@ -206,15 +206,22 @@ def _restore_fixed_gate(gate, incompatible_keys):
     gate.requires_grad_(False)
 
 
+FIXED_GATE = 0.16
+
+
 class PFD(nn.Module):
     """Prototype-guided feature diffusion refinement."""
 
     def __init__(self, channels=256, num_classes=2,
                  num_prototypes=4, alpha=0.3,
-                 timesteps=30, ddim_steps=(25, 12, 0)):
+                 timesteps=30, ddim_steps=(25, 12, 0), fixed_gate=FIXED_GATE):
         super().__init__()
 
+        # Keep the legacy multiplier for reproducing the original training runs.
         self.alpha = alpha
+        self.fixed_gate = None if fixed_gate is None else float(fixed_gate)
+        if self.fixed_gate is not None and not 0.0 <= self.fixed_gate <= 1.0:
+            raise ValueError("fixed_gate must be in [0, 1] or None")
         self.timesteps = timesteps
         self.ddim_steps = tuple(ddim_steps)
 
@@ -315,6 +322,11 @@ class PFD(nn.Module):
                 x = x0
 
         delta = x - features
+
+        # The fixed coefficient is the entire residual scale. Bypass both
+        # the spatial gate and the legacy alpha multiplier.
+        if self.fixed_gate is not None:
+            return features + self.fixed_gate * delta
 
         if classifier is None:
             raise ValueError(

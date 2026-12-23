@@ -82,7 +82,7 @@ def main():
     assert not any(param.requires_grad for param in host.parameters())
     checkpoint = torch.load(args.pfd, map_location='cpu')
     assert 'pfd' in checkpoint
-    pfd = PFD(channels=256, num_classes=2, num_prototypes=4, alpha=0.3).to(device)
+    pfd = PFD(channels=256, num_classes=2, num_prototypes=4).to(device)
     pfd.load_state_dict(checkpoint['pfd'], strict=True)
     pfd.eval()
     print('Loaded PFD epoch (zero-based):', checkpoint.get('epoch'), flush=True)

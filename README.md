@@ -13,7 +13,7 @@ import torch
 from pfd import PFD
 
 state = torch.load("ORSSD_UniMatch_PFD_weights.pth", map_location="cpu", weights_only=True)
-refiner = PFD(channels=state["pfd"]["bank.prototypes"].shape[-1], num_classes=2, num_prototypes=4, alpha=0.3)
+refiner = PFD(channels=state["pfd"]["bank.prototypes"].shape[-1], num_classes=2, num_prototypes=4, fixed_gate=state["fixed_gate"])
 refiner.load_state_dict(state["pfd"], strict=True)
 refiner.eval()
 # features and classifier come from the matching frozen detector
@@ -22,9 +22,15 @@ with torch.no_grad():
     logits = classifier(refined)
 ```
 
-The prototype bank uses labeled features during training. Evaluation uses the saved bank. The default diffusion schedule has 30 steps with sampling indices (25, 12, 0). The gate takes predictive entropy, local foreground probability changes and feature correction magnitude as inputs. All host networks remain frozen.
+### Fixed inference coefficient
 
-- **ORSSD, EORSSD and ORSI-4199** use a fixed gate of sigmoid(-1) (approximately 0.26894). ST++, CorrMatch, UniMatch, and UniMatch V2 optimize only the denoiser and use `state["pfd"]`. U2PL also optimizes two feature projections. Use its bridge loader to restore `state["pfd_adapter"]`.
+ORSSD, EORSSD and ORSI-4199 use the same effective coefficient **0.16**. The default inference path performs three deterministic updates at timesteps (25, 12, 0) and blends the recovered features with the original features:
+
+$$f_{\mathrm{ref}} = f + 0.16\,(\hat f_0 - f).$$
+
+The blend bypasses the spatial gate and its legacy multiplier. The frozen host and PFD tensors are unchanged. The training scripts explicitly pass `fixed_gate=None` to preserve the original training and validation recipe. During evaluation use the updated PFD module even with an older checkpoint. For old weights without metadata, omit the `fixed_gate` argument to use the default.
+
+The [inference bundles](https://github.com/zizizirrr/PFD/releases/tag/pfd-v6-weights) contain the original tensors plus `fixed_gate`, `dataset` and `host` metadata. Use `state["pfd"]` for ST++, CorrMatch, UniMatch and UniMatch V2. For U2PL load `state["pfd_adapter"]` with the bridge. Its separate outer projection scale is retained. EORSSD results use 600 test images with ground truth thresholded at 128. Both EORSSD PFD evaluation scripts accept `--fixed-gate 0.16 --gt-threshold 128`. EORSSD weights are not included in this release.
 
 ## Integrate a detector
 
@@ -62,45 +68,45 @@ Use the same layout for other hosts except U2PL, which expects pfd_migration/pfd
 | Framework | Year | Venue | Method | IoUbg ↑ | IoUfg ↑ | mIoU ↑ | Sα ↑ | max Fβ ↑ | max Eφ ↑ | MAE ↓ |
 |---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
 | ST++ | 2022 | CVPR | Baseline | 95.18 | 63.86 | 79.52 | 0.7784 | 0.7049 | 0.8592 | 0.0506 |
-| ST++ | 2022 | CVPR | +PFD | **96.42** | **71.21** | **83.82** | **0.8423** | **0.7723** | **0.9102** | **0.0334** |
-| U²PL | 2022 | CVPR | Baseline | 93.95 | 48.87 | 71.41 | 0.6501 | 0.5507 | 0.7736 | 0.1286 |
-| U²PL | 2022 | CVPR | +PFD | 93.75 | **56.79** | **75.27** | **0.7391** | **0.6374** | **0.8083** | **0.0708** |
+| ST++ | 2022 | CVPR | +PFD | **96.45** | **71.32** | **83.89** | **0.8442** | **0.7753** | **0.9159** | **0.0321** |
+| U²PL | 2022 | CVPR | Baseline | **93.95** | 48.87 | 71.41 | 0.6501 | 0.5507 | 0.7736 | 0.1286 |
+| U²PL | 2022 | CVPR | +PFD | 93.83 | **57.04** | **75.43** | **0.7453** | **0.6451** | **0.8131** | **0.0684** |
 | CorrMatch | 2024 | CVPR | Baseline | 96.61 | 70.32 | 83.47 | 0.7850 | 0.7484 | 0.9014 | 0.0385 |
-| CorrMatch | 2024 | CVPR | +PFD | **97.93** | **81.71** | **89.82** | **0.8884** | **0.8428** | **0.9464** | **0.0197** |
+| CorrMatch | 2024 | CVPR | +PFD | **97.90** | **81.57** | **89.73** | **0.8859** | **0.8420** | **0.9479** | **0.0194** |
 | UniMatch | 2023 | CVPR | Baseline | 96.76 | 71.87 | 84.31 | 0.8256 | 0.7587 | 0.9045 | 0.0378 |
-| UniMatch | 2023 | CVPR | +PFD | **97.51** | **78.92** | **88.22** | **0.8898** | **0.8418** | **0.9416** | **0.0175** |
+| UniMatch | 2023 | CVPR | +PFD | **97.59** | **79.48** | **88.53** | **0.8910** | **0.8419** | **0.9414** | **0.0168** |
 | UniMatch V2 | 2025 | IEEE TPAMI | Baseline | 96.89 | 74.96 | 85.93 | 0.8300 | 0.7804 | 0.9387 | 0.0369 |
-| UniMatch V2 | 2025 | IEEE TPAMI | +PFD | **97.58** | **79.99** | **88.79** | **0.9194** | **0.8931** | **0.9781** | **0.0137** |
+| UniMatch V2 | 2025 | IEEE TPAMI | +PFD | **97.58** | **80.00** | **88.79** | **0.9188** | **0.8931** | **0.9782** | **0.0136** |
 
 ### EORSSD
 
 | Framework | Year | Venue | Method | IoUbg ↑ | IoUfg ↑ | mIoU ↑ | Sα ↑ | max Fβ ↑ | max Eφ ↑ | MAE ↓ |
 |---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
-| ST++ | 2022 | CVPR | Baseline | 97.38 | 64.24 | 80.80 | 0.7530 | 0.6680 | 0.8480 | 0.0610 |
-| ST++ | 2022 | CVPR | +PFD | **98.30** | **70.57** | **84.43** | **0.8466** | **0.7371** | **0.8889** | **0.0207** |
+| ST++ | 2022 | CVPR | Baseline | 97.38 | 64.24 | 80.81 | 0.7530 | 0.6680 | 0.8480 | 0.0610 |
+| ST++ | 2022 | CVPR | +PFD | **98.30** | **70.64** | **84.47** | **0.8448** | **0.7379** | **0.8911** | **0.0199** |
 | U²PL | 2022 | CVPR | Baseline | 97.27 | 59.35 | 78.31 | 0.7170 | 0.6190 | 0.8240 | 0.0650 |
-| U²PL | 2022 | CVPR | +PFD | **97.96** | **65.69** | **81.82** | **0.8062** | **0.6813** | **0.8738** | **0.0263** |
+| U²PL | 2022 | CVPR | +PFD | **97.98** | **65.94** | **81.96** | **0.8057** | **0.6789** | **0.8761** | **0.0252** |
 | CorrMatch | 2024 | CVPR | Baseline | 97.62 | 63.54 | 80.58 | 0.7760 | 0.6510 | 0.8670 | 0.0400 |
-| CorrMatch | 2024 | CVPR | +PFD | **98.33** | **69.02** | **83.67** | **0.8359** | **0.7219** | **0.8936** | **0.0209** |
+| CorrMatch | 2024 | CVPR | +PFD | **98.31** | **68.86** | **83.59** | **0.8345** | **0.7215** | **0.8944** | **0.0207** |
 | UniMatch | 2023 | CVPR | Baseline | 97.99 | 67.30 | 82.65 | 0.8040 | 0.6870 | 0.8850 | 0.0290 |
-| UniMatch | 2023 | CVPR | +PFD | **98.52** | **73.41** | **85.96** | **0.8468** | **0.7364** | **0.8941** | **0.0179** |
+| UniMatch | 2023 | CVPR | +PFD | **98.51** | **73.40** | **85.95** | **0.8481** | **0.7374** | **0.8948** | **0.0179** |
 | UniMatch V2 | 2025 | IEEE TPAMI | Baseline | 98.93 | 81.13 | 90.03 | 0.8490 | 0.7610 | 0.9510 | 0.0150 |
-| UniMatch V2 | 2025 | IEEE TPAMI | +PFD | **99.17** | **83.65** | **91.41** | **0.9168** | **0.8541** | **0.9580** | **0.0095** |
+| UniMatch V2 | 2025 | IEEE TPAMI | +PFD | **99.17** | **83.67** | **91.42** | **0.9176** | **0.8544** | **0.9584** | **0.0096** |
 
 ### ORSI-4199
 
 | Framework | Year | Venue | Method | IoUbg ↑ | IoUfg ↑ | mIoU ↑ | Sα ↑ | max Fβ ↑ | max Eφ ↑ | MAE ↓ |
 |---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
 | ST++ | 2022 | CVPR | Baseline | 93.42 | 71.72 | 82.57 | 0.7679 | 0.7180 | 0.8516 | 0.0742 |
-| ST++ | 2022 | CVPR | +PFD | **94.71** | **76.26** | **85.49** | **0.8139** | **0.7767** | **0.8932** | **0.0481** |
+| ST++ | 2022 | CVPR | +PFD | **94.74** | **76.29** | **85.51** | **0.8134** | **0.7746** | **0.8914** | **0.0450** |
 | U²PL | 2022 | CVPR | Baseline | 93.05 | 69.99 | 81.52 | 0.7708 | 0.7282 | 0.8539 | 0.0715 |
-| U²PL | 2022 | CVPR | +PFD | **94.43** | **75.71** | **85.07** | **0.8205** | **0.7949** | **0.8997** | **0.0503** |
+| U²PL | 2022 | CVPR | +PFD | **94.49** | **75.63** | **85.06** | **0.8194** | **0.7937** | **0.9012** | **0.0470** |
 | CorrMatch | 2024 | CVPR | Baseline | 94.96 | 77.16 | 86.06 | 0.8230 | 0.7992 | 0.9022 | 0.0490 |
-| CorrMatch | 2024 | CVPR | +PFD | **95.74** | **79.92** | **87.83** | **0.8524** | **0.8343** | **0.9234** | **0.0359** |
+| CorrMatch | 2024 | CVPR | +PFD | **95.71** | **79.72** | **87.72** | **0.8523** | **0.8353** | **0.9241** | **0.0352** |
 | UniMatch | 2023 | CVPR | Baseline | 95.19 | 78.04 | 86.61 | 0.8208 | 0.7985 | 0.9080 | 0.0465 |
-| UniMatch | 2023 | CVPR | +PFD | **96.11** | **81.89** | **89.00** | **0.8531** | **0.8382** | **0.9307** | **0.0328** |
+| UniMatch | 2023 | CVPR | +PFD | **96.11** | **81.78** | **88.94** | **0.8537** | **0.8389** | **0.9314** | **0.0321** |
 | UniMatch V2 | 2025 | IEEE TPAMI | Baseline | 96.88 | 85.45 | 91.17 | 0.8613 | 0.8493 | 0.9434 | 0.0343 |
-| UniMatch V2 | 2025 | IEEE TPAMI | +PFD | **97.38** | **87.58** | **92.48** | **0.8874** | **0.8855** | **0.9596** | **0.0229** |
+| UniMatch V2 | 2025 | IEEE TPAMI | +PFD | **97.38** | **87.58** | **92.48** | **0.8874** | **0.8855** | **0.9596** | **0.0228** |
 
 ## Upstream licenses
 

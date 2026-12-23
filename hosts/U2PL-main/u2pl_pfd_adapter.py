@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 
-from pfd_migration.pfd import PFD
+from pfd_migration.pfd import FIXED_GATE, PFD
 from u2pl_pfd_bridge import (
     U2PLPFDAdapter,
     build_ema_teacher,
@@ -11,13 +11,13 @@ from u2pl_pfd_bridge import (
 class OriginalPFDRefiner(nn.Module):
     """Wrap original PFD v6 without replacing its architecture."""
 
-    def __init__(self):
+    def __init__(self, fixed_gate=FIXED_GATE):
         super().__init__()
         self.pfd = PFD(
             channels=256,
             num_classes=2,
             num_prototypes=4,
-            alpha=0.3,
+            fixed_gate=fixed_gate,
             timesteps=30,
             ddim_steps=(25, 12, 0),
         )
@@ -48,17 +48,17 @@ class OriginalPFDRefiner(nn.Module):
         return refined
 
 
-def build_u2pl_pfd(config, checkpoint, device="cuda"):
+def build_u2pl_pfd(config, checkpoint, device="cuda", fixed_gate=FIXED_GATE):
     host, cfg = build_ema_teacher(
         config, checkpoint, device=device
     )
 
-    refiner = OriginalPFDRefiner().to(device)
+    refiner = OriginalPFDRefiner(fixed_gate=fixed_gate).to(device)
 
     model = U2PLPFDAdapter(
         host=host,
         refiner=refiner,
-        alpha=0.3,
+        alpha=0.3,  # Independent outer projection scale restored from the adapter.
     ).to(device)
 
     return model, cfg

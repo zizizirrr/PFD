@@ -171,22 +171,22 @@ if step 10; then
     --checkpoint "$E/unimatch_r50/best.pth" --split "$TE" \
     --gt-threshold "$GT_THRESH" \
     --output "$E/eval_unimatch_r50" > "$LOG/eval_unimatch_r50.log" 2>&1
-  python pfd_v6_pre/eval_pfd_v6_pre.py --config configs/EORSSD_r50.yaml \
+  python pfd_v6_pre/eval_pfd_v6_pre.py --fixed-gate 0.16 --config configs/EORSSD_r50.yaml \
     --baseline "$E/unimatch_r50/best.pth" \
     --checkpoint "$E/pfd_unimatch_r50/best_pfd.pth" --split "$TE" \
     --gt-threshold "$GT_THRESH" \
     --output "$E/eval_pfd_unimatch_r50" > "$LOG/eval_pfd_unimatch_r50.log" 2>&1
-  python pfd_v6_pre/eval_pfd_v6_pre.py --config configs/EORSSD_r50.yaml \
+  python pfd_v6_pre/eval_pfd_v6_pre.py --fixed-gate 0.16 --config configs/EORSSD_r50.yaml \
     --baseline "$E/stpp_r50/retrain_all/best.pth" \
     --checkpoint "$E/pfd_stpp_r50/best_pfd.pth" --split "$TE" \
     --gt-threshold "$GT_THRESH" \
     --output "$E/eval_pfd_stpp_r50" > "$LOG/eval_pfd_stpp_r50.log" 2>&1
-  python pfd_v6_pre/eval_pfd_v6_pre.py --config configs/EORSSD_r50.yaml \
+  python pfd_v6_pre/eval_pfd_v6_pre.py --fixed-gate 0.16 --config configs/EORSSD_r50.yaml \
     --baseline "$E/u2pl_r50/best.pth" \
     --checkpoint "$E/pfd_u2pl_r50/best_pfd.pth" --split "$TE" \
     --gt-threshold "$GT_THRESH" \
     --output "$E/eval_pfd_u2pl_r50" > "$LOG/eval_pfd_u2pl_r50.log" 2>&1
-  python pfd_v6_pre/eval_pfd_v6_pre.py --config configs/EORSSD_r50.yaml \
+  python pfd_v6_pre/eval_pfd_v6_pre.py --fixed-gate 0.16 --config configs/EORSSD_r50.yaml \
     --baseline "$E/corrmatch_r50/best.pth" \
     --checkpoint "$E/pfd_corrmatch_r50/best_pfd.pth" --split "$TE" \
     --gt-threshold "$GT_THRESH" \
@@ -197,7 +197,7 @@ if step 10; then
     --data-root "$P" --gt-threshold "$GT_THRESH" \
     --output "$E/eval_unimatchv2_dinov2" \
     > "$LOG/eval_unimatchv2_dinov2.log" 2>&1
-  python pfd_v6_pre/eval_pfd_v6_dpt.py \
+  python pfd_v6_pre/eval_pfd_v6_dpt.py --fixed-gate 0.16 \
     --backbone dinov2_base \
     --baseline "$E/unimatchv2_dinov2/best.pth" \
     --checkpoint "$E/pfd_unimatchv2_dinov2/best_pfd.pth" --split "$TE" \

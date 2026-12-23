@@ -76,7 +76,7 @@ def main():
     set_random_seed(args.seed)
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
-    model, cfg = build_u2pl_pfd(args.config, args.host_checkpoint)
+    model, cfg = build_u2pl_pfd(args.config, args.host_checkpoint, fixed_gate=None)
     assert cfg['net']['num_classes'] == 2
     sup_loader, _, val_loader = get_loader(cfg, seed=args.seed)
 

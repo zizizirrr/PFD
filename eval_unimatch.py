@@ -19,7 +19,7 @@ def main():
     host=DeepLabV3Plus(cfg).to(device)
     b=torch.load(a.baseline,map_location='cpu'); host.load_state_dict({(k[7:] if k.startswith('module.') else k):v for k,v in b['model'].items()},strict=True)
     host.eval().requires_grad_(False)
-    ckpt=torch.load(a.pfd,map_location='cpu'); pfd=PFD(channels=256,num_classes=2,num_prototypes=4,alpha=0.3).to(device)
+    ckpt=torch.load(a.pfd,map_location='cpu'); pfd=PFD(channels=256,num_classes=2,num_prototypes=4).to(device)
     pfd.load_state_dict({(k[7:] if k.startswith('module.') else k):v for k,v in ckpt['pfd'].items()},strict=True)
     pfd.eval().requires_grad_(False)
     ds=ORSITest(a.root,a.expected);off,on=Scores(),Scores()

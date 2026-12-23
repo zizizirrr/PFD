@@ -70,8 +70,8 @@ def load_baseline(cfg, checkpoint, device):
     return model
 
 
-def load_pfd(checkpoint, device):
-    pfd = PFD()
+def load_pfd(checkpoint, device, fixed_gate=0.16):
+    pfd = PFD(fixed_gate=fixed_gate)
     ckpt = torch.load(checkpoint, map_location='cpu')
     state = {
         (k[7:] if k.startswith('module.') else k): v
@@ -170,6 +170,8 @@ def main():
     )
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--device', default='cuda')
+    parser.add_argument('--fixed-gate', type=float, default=0.16,
+                        help='Effective residual coefficient at inference (default 0.16)')
     args = parser.parse_args()
 
     cfg = yaml.safe_load(open(args.config))
@@ -183,7 +185,7 @@ def main():
         rows = rows[:args.limit]
 
     baseline = load_baseline(cfg, args.baseline, device)
-    pfd, pfd_ckpt = load_pfd(args.checkpoint, device)
+    pfd, pfd_ckpt = load_pfd(args.checkpoint, device, fixed_gate=args.fixed_gate)
 
     out = Path(args.output)
     prob_dir = out / 'prob'
@@ -279,7 +281,7 @@ def main():
         'checkpoint_epoch': pfd_ckpt.get('epoch'),
         'checkpoint_val_miou': pfd_ckpt.get('val_miou'),
         'baseline': args.baseline,
-        'alpha': float(pfd.alpha),
+        'alpha': float(pfd.fixed_gate),
         'ddim_steps': list(pfd.ddim_steps),
         'timesteps': int(pfd.timesteps),
         'refined': refined_results,

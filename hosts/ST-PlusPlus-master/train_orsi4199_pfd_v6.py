@@ -123,7 +123,7 @@ def main():
                           pin_memory=True)
 
     verify_parity(host, loader_v, device)
-    pfd = PFD(channels=256, num_classes=2, num_prototypes=4, alpha=0.3).to(device)
+    pfd = PFD(channels=256, num_classes=2, num_prototypes=4, fixed_gate=None).to(device)
     # Must match the original PFD v6 optimization: ONLY denoiser is optimized.
     optimizer = torch.optim.AdamW(pfd.denoiser.parameters(), lr=args.lr,
                                   weight_decay=1e-4)

@@ -35,7 +35,7 @@ def main():
     device = torch.device('cuda')
     host = STPPFrozenHost(args.baseline, backbone='resnet101', nclass=2).to(device).eval()
     host.requires_grad_(False)
-    pfd = PFD(channels=256, num_classes=2, num_prototypes=4, alpha=0.3).to(device)
+    pfd = PFD(channels=256, num_classes=2, num_prototypes=4).to(device)
     pfd.load_state_dict(checkpoint['pfd'], strict=True)
     pfd.eval().requires_grad_(False)
 

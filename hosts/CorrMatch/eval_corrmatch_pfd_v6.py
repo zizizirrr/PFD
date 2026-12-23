@@ -101,7 +101,7 @@ def main():
             'PFD trained on a different baseline: {}'.format(source_baseline))
     if 'config' in checkpoint:
         assert checkpoint['config']['nclass'] == 2
-    pfd = PFD(channels=256, num_classes=2, num_prototypes=4, alpha=0.3).to(device)
+    pfd = PFD(channels=256, num_classes=2, num_prototypes=4).to(device)
     pfd.load_state_dict(checkpoint['pfd'], strict=True)
     pfd.eval()
     for param in pfd.parameters():
