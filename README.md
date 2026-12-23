@@ -22,7 +22,7 @@ with torch.no_grad():
     logits = classifier(refined)
 ```
 
-The prototype bank uses labeled features during training. Evaluation uses the saved bank. The default diffusion schedule has 30 steps with sampling indices (25, 12, 0). The gate uses predictive entropy, local foreground probability changes and feature correction magnitude. U2PL stores a full adapter in `state["pfd_adapter"]`. Use its bridge loader to restore both projections and the refiner.
+The prototype bank uses labeled features during training. Evaluation uses the saved bank. The default diffusion schedule has 30 steps with sampling indices (25, 12, 0). The gate takes predictive entropy, local foreground probability changes and feature correction magnitude as inputs. Its frozen output layer has zero weights and bias -1, so the released models use a constant sigmoid(-1) gate (approximately 0.26894). ST++, CorrMatch, UniMatch and UniMatch V2 optimize only the denoiser. U2PL also optimizes its two feature projections. All host networks remain frozen. U2PL stores a full adapter in `state["pfd_adapter"]`. Use its bridge loader to restore both projections and the refiner.
 
 ## Integrate a detector
 

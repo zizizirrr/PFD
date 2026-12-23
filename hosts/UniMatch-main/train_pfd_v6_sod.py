@@ -283,7 +283,7 @@ def main():
     pfd.load_state_dict(state, strict=True)
     print('[INIT] Loaded PFD v6:', args.init_pfd, flush=True)
 
-    # Both denoiser and adaptive gate must be optimized.
+    # Only the denoiser is optimized.
     trainable = [
         (name, param)
         for name, param in pfd.named_parameters()
@@ -298,9 +298,7 @@ def main():
         'denoiser' in name for name, _ in trainable
     ), 'Denoiser not trainable'
 
-    assert any(
-        'refine_gate' in name for name, _ in trainable
-    ), 'Adaptive gate not trainable'
+    assert all(name.startswith('denoiser.') for name, _ in trainable), 'Unexpected trainable parameter'
 
     optimizer = torch.optim.AdamW(
         [param for _, param in trainable],
@@ -437,14 +435,7 @@ def main():
 
             # Test gradients from SOD LOSS ALONE, once.
             if not getattr(main, '_sod_grad_checked', False):
-                selected = [
-                    (name, param)
-                    for name, param in pfd.named_parameters()
-                    if param.requires_grad and (
-                        'denoiser' in name or
-                        'refine_gate' in name
-                    )
-                ]
+                selected = trainable
 
                 grads = torch.autograd.grad(
                     loss_sod,
@@ -453,8 +444,7 @@ def main():
                     allow_unused=True
                 )
 
-                passed = {'denoiser': False,
-                          'refine_gate': False}
+                passed = {'denoiser': False}
 
                 for (name, _), grad in zip(selected, grads):
                     norm = (
@@ -487,7 +477,7 @@ def main():
                     )
 
                 print(
-                    '[SOD-GRAD] PASSED: denoiser + gate',
+                    '[SOD-GRAD] PASSED: denoiser',
                     flush=True
                 )
                 main._sod_grad_checked = True

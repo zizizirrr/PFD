@@ -237,7 +237,7 @@ def main():
     parser.add_argument(
         '--save-path', default='exp/ORSSD_PFD'
     )
-    parser.add_argument('--epochs', type=int, default=20)
+    parser.add_argument('--epochs', type=int, default=60)
     parser.add_argument('--batch-size', type=int, default=2)
     parser.add_argument('--lr', type=float, default=0.0001)
     parser.add_argument('--seed', type=int, default=42)
@@ -270,7 +270,7 @@ def main():
     ).to(device)
 
     optimizer = torch.optim.AdamW(
-        list(pfd.denoiser.parameters()) + list(pfd.refine_gate.parameters()),
+        pfd.denoiser.parameters(),
         lr=args.lr,
         weight_decay=0.0001
     )

@@ -221,7 +221,7 @@ class PFD(nn.Module):
             channels=channels
         )
 
-        # Learnable spatial trust gate.
+        # Frozen gate retained for checkpoint compatibility.
         self.refine_gate = nn.Sequential(
             nn.Conv2d(3, 32, 3, padding=1),
             nn.SiLU(),
@@ -229,6 +229,7 @@ class PFD(nn.Module):
         )
         nn.init.zeros_(self.refine_gate[-1].weight)
         nn.init.constant_(self.refine_gate[-1].bias, -1.0)
+        self.refine_gate.requires_grad_(False)
 
         beta = torch.linspace(
             0.0001, 0.02, timesteps
